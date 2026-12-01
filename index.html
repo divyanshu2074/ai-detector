@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextSleuth — Pure Statistical AI Text Detector &amp; Redrafter</title>
+  <meta name="description" content="Detect AI-generated text and web content using pure mathematical, statistical, and rule-based algorithms—zero AI or ML. Redraft content to restore human cadence." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M8 11h6M11 8v6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">TextSleuth</h1>
+          <p class="brand-subtitle">Pure Statistical &amp; Rule-Based AI Detector &amp; Redrafter <span class="badge-zero-ai">0% AI / 0% ML</span></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnMethodology" class="btn btn-ghost" type="button" title="View mathematical formulas &amp; rules">
+          Math &amp; Rules
+        </button>
+        <button id="btnThemeToggle" class="btn btn-ghost" type="button" aria-label="Toggle dark mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input Section -->
+    <section class="card input-card" aria-label="Content Input">
+      <div class="input-toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="text" role="tab" aria-selected="true" type="button">Paste Text</button>
+          <button class="tab" data-mode="web" role="tab" aria-selected="false" type="button">Web URL / HTML</button>
+        </div>
+        <div class="sample-controls">
+          <span class="toolbar-label">Samples:</span>
+          <button id="btnSampleAI" class="btn btn-sm btn-outline" type="button">AI Essay</button>
+          <button id="btnSampleHuman" class="btn btn-sm btn-outline" type="button">Human Prose</button>
+          <button id="btnSampleMixed" class="btn btn-sm btn-outline" type="button">Mixed Web</button>
+          <label class="btn btn-sm btn-outline file-label" for="fileInput">
+            Upload File
+            <input id="fileInput" type="file" accept=".txt,.md,.html,.htm,.csv" hidden />
+          </label>
+          <button id="btnClear" class="btn btn-sm btn-ghost" type="button">Clear</button>
+        </div>
+      </div>
+
+      <!-- Web URL Panel -->
+      <div id="webInputPanel" class="web-panel hidden">
+        <div class="url-row">
+          <input id="urlInput" type="url" class="text-input" placeholder="https://example.com/article (fetches via CORS proxy &amp; extracts main article text)" />
+          <button id="btnFetchUrl" class="btn btn-secondary" type="button">Fetch &amp; Extract</button>
+        </div>
+        <p class="helper-text">
+          Tip: Some websites block cross-origin proxies. If a URL fails to fetch, paste the page's raw HTML or copied text below — TextSleuth automatically strips HTML tags, scripts, and boilerplate.
+        </p>
+        <div id="webExtractStatus" class="status-banner hidden"></div>
+      </div>
+
+      <textarea
+        id="sourceText"
+        class="editor-textarea"
+        rows="10"
+        placeholder="Paste article text, essay, or raw HTML here to run pure mathematical &amp; rule-based AI detection..."
+        spellcheck="true"
+      ></textarea>
+
+      <div class="editor-footer">
+        <div class="live-counts">
+          <span id="countWords">0 words</span>
+          <span>&bull;</span>
+          <span id="countSentences">0 sentences</span>
+          <span>&bull;</span>
+          <span id="countChars">0 chars</span>
+        </div>
+        <div class="action-buttons">
+          <button id="btnAnalyze" class="btn btn-primary" type="button">
+            Analyze Text
+          </button>
+          <button id="btnRedraft" class="btn btn-accent" type="button">
+            Redraft &amp; Humanize
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Dashboard -->
+    <section id="resultsSection" class="results-section hidden" aria-label="Analysis Results">
+      <!-- Top Summary Grid -->
+      <div class="summary-grid">
+        <!-- Gauge Card -->
+        <div class="card gauge-card">
+          <h2 class="card-title">AI Likelihood Score</h2>
+          <div class="gauge-wrapper">
+            <svg id="scoreGauge" class="gauge-svg" viewBox="0 0 220 130" aria-label="AI likelihood gauge">
+              <path class="gauge-track" d="M 20 110 A 90 90 0 0 1 200 110" />
+              <path id="gaugeFill" class="gauge-fill" d="M 20 110 A 90 90 0 0 1 200 110" />
+              <text id="gaugeScoreText" x="110" y="92" text-anchor="middle" class="gauge-number">0%</text>
+              <text id="gaugeVerdictText" x="110" y="114" text-anchor="middle" class="gauge-label">—</text>
+            </svg>
+          </div>
+          <p id="verdictSummary" class="verdict-summary"></p>
+        </div>
+
+        <!-- Dimension Breakdown Card -->
+        <div class="card dimensions-card">
+          <h2 class="card-title">Statistical Dimension Breakdown</h2>
+          <div id="dimensionBars" class="dimension-bars"></div>
+        </div>
+      </div>
+
+      <!-- Detailed Mathematical Metrics -->
+      <div class="card metrics-card">
+        <div class="card-header-row">
+          <h2 class="card-title">Mathematical &amp; Linguistic Telemetry</h2>
+          <span class="pill-info">Deterministic &bull; Zero ML</span>
+        </div>
+        <div id="metricsGrid" class="metrics-grid"></div>
+      </div>
+
+      <!-- Sentence-Level Forensic Heatmap -->
+      <div class="card heatmap-card">
+        <div class="card-header-row">
+          <div>
+            <h2 class="card-title">Sentence-Level Forensic Heatmap</h2>
+            <p class="card-subtitle">Click or hover any sentence to inspect its exact mathematical &amp; rule-based triggers.</p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-human"></span>Human-like (&lt;35%)</span>
+            <span class="legend-item"><span class="dot dot-mixed"></span>Uncertain (35–64%)</span>
+            <span class="legend-item"><span class="dot dot-ai"></span>AI Signal (&ge;65%)</span>
+          </div>
+        </div>
+        <div class="heatmap-layout">
+          <div id="sentenceHeatmap" class="sentence-heatmap"></div>
+          <aside id="sentenceInspector" class="sentence-inspector">
+            <h3>Sentence Inspector</h3>
+            <p class="inspector-placeholder">Select any highlighted sentence on the left to view its local burstiness, cliché matches, transition density, and score breakdown.</p>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Detected Signals & Clichés -->
+      <div class="card signals-card">
+        <h2 class="card-title">Detected Rule-Based Signals &amp; AI Fingerprints</h2>
+        <div id="signalsList" class="signals-list"></div>
+      </div>
+    </section>
+
+    <!-- Redrafter Section -->
+    <section id="redraftSection" class="card redraft-section hidden" aria-label="Algorithmic Redrafter">
+      <div class="card-header-row">
+        <div>
+          <h2 class="card-title">Algorithmic Redraft (De-AI Engine)</h2>
+          <p class="card-subtitle">Pure rule-based &amp; statistical restructuring: strips AI clichés, varies sentence burstiness, normalizes contractions &amp; transitions.</p>
+        </div>
+        <div class="redraft-controls">
+          <select id="redraftIntensity" class="select-input" aria-label="Redraft intensity">
+            <option value="light">Light Polish</option>
+            <option value="balanced" selected>Balanced Humanize</option>
+            <option value="aggressive">Aggressive De-AI</option>
+          </select>
+          <button id="btnRerunRedraft" class="btn btn-sm btn-secondary" type="button">Apply</button>
+        </div>
+      </div>
+
+      <div class="redraft-options">
+        <label class="checkbox-label"><input type="checkbox" id="optClichés" checked /> Replace AI clichés &amp; filler</label>
+        <label class="checkbox-label"><input type="checkbox" id="optContractions" checked /> Naturalize contractions</label>
+        <label class="checkbox-label"><input type="checkbox" id="optBurstiness" checked /> Vary sentence length (split/merge)</label>
+        <label class="checkbox-label"><input type="checkbox" id="optTransitions" checked /> Trim repetitive transitions</label>
+        <label class="checkbox-label"><input type="checkbox" id="optDashes" checked /> Normalize em-dashes</label>
+      </div>
+
+      <!-- Before vs After Score Comparison -->
+      <div id="beforeAfterBar" class="before-after-bar"></div>
+
+      <div class="redraft-tabs">
+        <button class="subtab active" data-view="clean" type="button">Redrafted Text</button>
+        <button class="subtab" data-view="diff" type="button">Before / After Diff</button>
+      </div>
+
+      <div id="redraftCleanView">
+        <textarea id="redraftedText" class="editor-textarea" rows="10" readonly></textarea>
+      </div>
+      <div id="redraftDiffView" class="diff-view hidden"></div>
+
+      <div class="editor-footer">
+        <div id="redraftStats" class="live-counts"></div>
+        <div class="action-buttons">
+          <button id="btnCopyRedraft" class="btn btn-secondary" type="button">Copy Redraft</button>
+          <button id="btnDownloadRedraft" class="btn btn-outline" type="button">Download .txt</button>
+          <button id="btnUseAsSource" class="btn btn-primary" type="button">Load Redraft into Analyzer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Methodology Modal -->
+  <dialog id="methodologyModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>TextSleuth Mathematical &amp; Rule-Based Methodology</h2>
+        <button id="btnCloseModal" class="btn btn-ghost" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Zero AI / Zero ML Guarantee:</strong> TextSleuth runs 100% locally in your browser using deterministic statistics, information theory, and linguistic rules. No neural networks, embeddings, or external LLM APIs are used.</p>
+        <h3>1. Sentence Burstiness &amp; Uniformity</h3>
+        <ul>
+          <li><strong>Coefficient of Variation (CV):</strong> <code>CV = &sigma; / &mu;</code> of sentence word counts. Human prose typically has <code>CV &ge; 0.45</code>; AI text clusters around <code>0.20–0.35</code>.</li>
+          <li><strong>Fano Factor:</strong> <code>F = &sigma;&sup2; / &mu;</code> measuring dispersion of sentence lengths.</li>
+          <li><strong>Readability Variance:</strong> Standard deviation of per-sentence Automated Readability Index (ARI).</li>
+        </ul>
+        <h3>2. Lexical Richness &amp; Information Theory</h3>
+        <ul>
+          <li><strong>Yule's K Characteristic:</strong> <code>K = 10&sup4; &middot; (&Sigma; i&sup2; V<sub>i</sub> - N) / N&sup2;</code>, a length-invariant measure of vocabulary repetition.</li>
+          <li><strong>MATTR (Moving-Average TTR):</strong> Mean Type-Token Ratio across sliding 50-word windows.</li>
+          <li><strong>Shannon Entropy:</strong> <code>H = -&Sigma; p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>)</code> normalized by <code>log<sub>2</sub>(V)</code>.</li>
+          <li><strong>Zipf's Law Fit (R&sup2;):</strong> Log-log linear regression of word frequency vs. rank.</li>
+        </ul>
+        <h3>3. Rule-Based Stylistic Fingerprints</h3>
+        <ul>
+          <li><strong>AI Cliché &amp; Hedging Lexicon:</strong> Weighted phrase matching for high-frequency LLM idioms (e.g., <em>"delve into"</em>, <em>"tapestry"</em>, <em>"testament to"</em>, <em>"it is worth noting"</em>).</li>
+          <li><strong>Transition Cadence &amp; Starter Symmetry:</strong> Detects consecutive formal openers (<em>Moreover</em>, <em>Furthermore</em>, <em>Additionally</em>) and repetitive sentence starters.</li>
+          <li><strong>Contraction &amp; Punctuation Profile:</strong> Measures contraction ratio, passive voice heuristics, and em-dash (<code>&mdash;</code>) density.</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="app-footer">
+    <p>TextSleuth &bull; Pure Mathematical &amp; Rule-Based Text Forensics &bull; Hosted on GitHub Pages</p>
+  </footer>
+
+  <script src="js/lexicon.js"></script>
+  <script src="js/webExtractor.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/redrafter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
